@@ -11,6 +11,9 @@ on:
       version:
         description: "Versión a construir (sin la v), p. ej. 0.4.0"
         required: true
+      sistemas:
+        description: "En qué sistemas construir (por si uno falla y solo hay que repetir ese)"
+        default: '["windows-latest", "macos-15-intel", "ubuntu-22.04"]'
 
 permissions:
   contents: write
@@ -20,7 +23,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sistema: [windows-latest, macos-latest, ubuntu-22.04]
+        # Mac en Intel: los de chip Apple se quedan sin hueco a menudo; en esos Mac va por Rosetta
+        sistema: ${{ fromJSON(inputs.sistemas) }}
     runs-on: ${{ matrix.sistema }}
     steps:
       - uses: actions/checkout@v4
