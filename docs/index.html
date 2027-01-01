@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexo · tu asistente de voz para el ordenador</title>
+<meta name="description" content="Nexo: un asistente de voz en español para Windows, Mac, Linux y Android. Gratis, en beta. Le hablas y lo hace.">
+<style>
+  :root {
+    --fondo: #0b1626; --lateral: #08111e; --tarjeta: #13243b; --borde: #22406a;
+    --texto: #e8f2fc; --suave: #8ea7c3; --celeste: #4cc3f7; --celeste-fuerte: #1aa6e8;
+    --rojizo: #f26b7a; --verde: #3ddc97;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--fondo); color: var(--texto);
+         font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Ubuntu, Roboto, sans-serif; }
+  a { color: var(--celeste); }
+  .ancho { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+  header { padding: 18px 0; }
+  header .ancho { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .marca { font-weight: 700; font-size: 1.25rem; color: var(--celeste); text-decoration: none; }
+  .marca span { color: var(--texto); }
+  nav a { color: var(--suave); text-decoration: none; margin-left: 18px; font-size: .95rem; }
+  nav a:hover { color: var(--texto); }
+
+  .portada { display: grid; grid-template-columns: 1.05fr 1fr; gap: 44px; align-items: center; padding: 40px 0 70px; }
+  .etiqueta { display: inline-block; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase;
+              color: var(--verde); border: 1px solid #2c6b55; border-radius: 99px; padding: 3px 12px; }
+  h1 { font-size: clamp(2.1rem, 4.6vw, 3.3rem); line-height: 1.1; margin: 16px 0 14px; }
+  h1 em { font-style: normal; color: var(--celeste); }
+  .lema { color: var(--suave); font-size: 1.12rem; max-width: 34em; }
+  .botones { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 10px; }
+  .boton { display: inline-block; padding: 13px 22px; border-radius: 10px; font-weight: 650; text-decoration: none;
+           border: 1px solid var(--borde); color: var(--texto); background: var(--tarjeta); }
+  .boton:hover { border-color: var(--celeste); }
+  .boton.principal { background: var(--celeste-fuerte); border-color: var(--celeste-fuerte); color: #04111d; }
+  .boton.principal:hover { background: var(--celeste); }
+  .nota { color: var(--suave); font-size: .88rem; }
+
+  /* la demo */
+  .demo { background: var(--lateral); border: 1px solid var(--borde); border-radius: 16px; overflow: hidden;
+          box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+  .demo .barra { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--borde);
+                 background: #0d1b2e; font-size: .9rem; color: var(--suave); }
+  .punto { width: 11px; height: 11px; border-radius: 50%; background: var(--verde); box-shadow: 0 0 0 0 rgba(61,220,151,.6);
+           animation: respira 2.2s infinite; }
+  .punto.oye { background: var(--celeste); }
+  @keyframes respira { 0% { box-shadow: 0 0 0 0 rgba(61,220,151,.55); } 70% { box-shadow: 0 0 0 10px rgba(61,220,151,0); }
+                       100% { box-shadow: 0 0 0 0 rgba(61,220,151,0); } }
+  .charla { height: 360px; padding: 18px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; overflow: hidden; }
+  .globo { max-width: 86%; padding: 10px 14px; border-radius: 14px; opacity: 0; transform: translateY(8px);
+           transition: opacity .35s, transform .35s; }
+  .globo.ver { opacity: 1; transform: none; }
+  .globo.tu { align-self: flex-end; background: #1d3657; border-bottom-right-radius: 4px; }
+  .globo.nexo { align-self: flex-start; background: var(--tarjeta); border: 1px solid var(--borde); border-bottom-left-radius: 4px; }
+  .globo.nexo b { color: var(--celeste); font-weight: 650; }
+  .globo .quien { display: block; font-size: .72rem; color: var(--suave); margin-bottom: 2px; }
+  .onda { display: inline-flex; gap: 3px; align-items: center; height: 14px; }
+  .onda i { width: 3px; height: 6px; background: var(--celeste); border-radius: 2px; animation: onda 1s infinite ease-in-out; }
+  .onda i:nth-child(2) { animation-delay: .15s; } .onda i:nth-child(3) { animation-delay: .3s; } .onda i:nth-child(4) { animation-delay: .45s; }
+  @keyframes onda { 50% { height: 14px; } }
+  .escena { padding: 10px 16px 14px; border-top: 1px solid var(--borde); display: flex; justify-content: space-between; align-items: center;
+            color: var(--suave); font-size: .85rem; }
+  .pasos { display: flex; gap: 6px; }
+  .pasos button { width: 9px; height: 9px; border-radius: 50%; border: 0; padding: 0; background: var(--borde); cursor: pointer; }
+  .pasos button.activo { background: var(--celeste); }
+
+  section { padding: 56px 0; }
+  h2 { font-size: 1.9rem; margin: 0 0 8px; }
+  .sub { color: var(--suave); margin: 0 0 30px; }
+  .rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .caja { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; padding: 20px; }
+  .caja h3 { margin: 6px 0 6px; font-size: 1.08rem; }
+  .caja p { margin: 0; color: var(--suave); font-size: .95rem; }
+  .caja .icono { font-size: 1.5rem; }
+  .caja q { color: var(--texto); quotes: "«" "»"; }
+
+  .sistemas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .sistema { text-align: center; }
+  .sistema .boton { display: block; margin-top: 10px; }
+  .sistema small { display: block; color: var(--suave); margin-top: 6px; }
+
+  details { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 650; }
+  details p, details li { color: var(--suave); }
+
+  footer { border-top: 1px solid var(--borde); padding: 26px 0 40px; color: var(--suave); font-size: .9rem; }
+
+  @media (max-width: 860px) {
+    .portada { grid-template-columns: 1fr; padding-top: 20px; }
+    .rejilla { grid-template-columns: 1fr 1fr; }
+    .sistemas { grid-template-columns: 1fr 1fr; }
+    nav { display: none; }
+  }
+  @media (max-width: 560px) { .rejilla, .sistemas { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="ancho">
+    <a class="marca" href="#">◉ Nexo</a>
+    <nav>
+      <a href="#que-hace">Qué hace</a>
+      <a href="#descargar">Descargar</a>
+      <a href="#preguntas">Preguntas</a>
+    </nav>
+  </div>
+</header>
+
+<main class="ancho">
+  <div class="portada">
+    <div>
+      <span class="etiqueta">Gratis · versión beta</span>
+      <h1>Le hablas a tu ordenador <em>y lo hace.</em></h1>
+      <p class="lema">Nexo es un asistente de voz en español. Pone tu música, apunta la compra, te recuerda las
+        cosas, lee tu pantalla y se acuerda de lo que hablasteis. Si algo no te gusta, le dices «deshaz eso».</p>
+      <div class="botones">
+        <a class="boton principal" id="descarga-principal" href="#descargar">Descargar gratis</a>
+        <a class="boton" href="#que-hace">Ver qué hace</a>
+      </div>
+      <p class="nota">Windows, Mac, Linux y Android. Puede empezar sin claves ni cuentas: la IA va dentro de tu PC.</p>
+    </div>
+
+    <div class="demo" aria-label="Demostración: una conversación con Nexo">
+      <div class="barra"><span class="punto" id="punto"></span><span id="estado">Escuchando…</span></div>
+      <div class="charla" id="charla" aria-live="polite"></div>
+      <div class="escena"><span id="titulo-escena"></span><span class="pasos" id="pasos"></span></div>
+    </div>
+  </div>
+</main>
+
+<section id="que-hace">
+  <div class="ancho">
+    <h2>Lo que puedes pedirle</h2>
+    <p class="sub">Con tus palabras, sin aprender órdenes. Estas son solo algunas de sus más de 140 habilidades.</p>
+    <div class="rejilla">
+      <div class="caja"><div class="icono">↩️</div><h3>Deshace lo que hizo</h3>
+        <p><q>Deshaz eso</q>: la compra, las notas, los recordatorios, el volumen o tus descargas vuelven a como estaban.</p></div>
+      <div class="caja"><div class="icono">🗓️</div><h3>Te cuenta qué hicisteis</h3>
+        <p><q>¿Qué hicimos ayer?</q> Lleva la cuenta de lo que hizo por ti, y solo en tu PC.</p></div>
+      <div class="caja"><div class="icono">🧠</div><h3>Se acuerda de ti</h3>
+        <p>Recuerda lo que le cuentas de un día para otro. Puedes ver y borrar todo lo que guarda.</p></div>
+      <div class="caja"><div class="icono">🖥️</div><h3>Mira tu pantalla</h3>
+        <p><q>Resume lo que hay en mi pantalla</q>, <q>¿qué dice este error?</q>. Solo cuando se lo pides.</p></div>
+      <div class="caja"><div class="icono">🎵</div><h3>Música, vídeos y apps</h3>
+        <p><q>Pon algo para concentrarme</q>, <q>abre el navegador</q>, <q>pon un vídeo de recetas</q>.</p></div>
+      <div class="caja"><div class="icono">⏰</div><h3>Tu día en orden</h3>
+        <p>Recordatorios, temporizadores, la compra, gastos, medicinas, hábitos y el tiempo.</p></div>
+      <div class="caja"><div class="icono">📺</div><h3>Tu casa</h3>
+        <p><q>Pon YouTube en la tele</q>, <q>apaga la tele</q>, con Home Assistant.</p></div>
+      <div class="caja"><div class="icono">🌍</div><h3>Traductor en directo</h3>
+        <p>Traduce una conversación mientras hablas con alguien en otro idioma.</p></div>
+      <div class="caja"><div class="icono">👨‍👩‍👧</div><h3>Para toda la familia</h3>
+        <p>Reconoce la voz de cada uno, con trato especial para niños y mayores.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="ancho">
+    <h2>Por qué Nexo</h2>
+    <p class="sub">Hecho para usarlo de verdad, no para una demostración.</p>
+    <div class="rejilla">
+      <div class="caja"><h3>En todos tus aparatos</h3><p>Windows, Mac, Linux y Android. Y si tienes un PC viejo, puede ser tu servidor de casa.</p></div>
+      <div class="caja"><h3>Sin claves si no quieres</h3><p>Pulsa «Empezar ya» y usa una IA dentro de tu PC, sin cuentas ni internet. Si la quieres más lista, Gemini gratis en un clic.</p></div>
+      <div class="caja"><h3>Tus datos, en tu PC</h3><p>Lo que recuerda se guarda en tu ordenador, solo para tu usuario. Te enseña qué sale a internet y puedes borrarlo todo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="descargar">
+  <div class="ancho">
+    <h2>Descárgalo gratis</h2>
+    <p class="sub" id="version">La última versión, directa desde GitHub.</p>
+    <div class="sistemas">
+      <div class="caja sistema"><div class="icono">🪟</div><h3>Windows</h3><small>Windows 10 y 11, 64 bits</small>
+        <a class="boton principal" data-so="windows" href="https://github.com/benzoninfinity/nexo-descargas/releases/latest">Descargar</a></div>
+      <div class="caja sistema"><div class="icono"></div><h3>Mac</h3><small>macOS con chip Apple</small>
+        <a class="boton" data-so="mac" href="https://github.com/benzoninfinity/nexo-descargas/releases/latest">Descargar</a></div>
+      <div class="caja sistema"><div class="icono">🐧</div><h3>Linux</h3><small>Ubuntu, Fedora, Arch…</small>
+        <a class="boton" data-so="linux" href="https://github.com/benzoninfinity/nexo-descargas/releases/latest">Descargar</a></div>
+      <div class="caja sistema"><div class="icono">🤖</div><h3>Android</h3><small>Se conecta a Nexo de tu PC</small>
+        <a class="boton" data-so="android" href="https://github.com/benzoninfinity/nexo-descargas/releases/latest">Descargar</a></div>
+    </div>
+    <p class="nota" style="margin-top:16px">Es una beta: puede tener fallos. Si encuentras uno, <a href="https://github.com/benzoninfinity/nexo-descargas/issues">cuéntanoslo aquí</a>.</p>
+  </div>
+</section>
+
+<section id="preguntas">
+  <div class="ancho">
+    <h2>Preguntas</h2>
+    <details><summary>Windows dice «Windows protegió tu PC». ¿Es peligroso?</summary>
+      <p>Sale con los programas nuevos que aún no tienen firma de pago. Pulsa <b>Más información → Ejecutar de todas
+        formas</b>. Junto a cada instalador está su huella <code>.sha256</code> para comprobar que no se ha tocado.</p></details>
+    <details><summary>En Mac dice que no se puede abrir.</summary>
+      <p>Haz clic derecho sobre Nexo → <b>Abrir</b> → <b>Abrir</b>. Si no aparece, ve a Ajustes del Sistema →
+        Privacidad y seguridad y pulsa <b>Abrir igualmente</b>.</p></details>
+    <details><summary>¿Cuesta algo?</summary>
+      <p>No. Nexo es gratis mientras esté en beta. Con la IA de tu PC no necesitas nada más; con Gemini, una cuenta
+        de Google (gratis).</p></details>
+    <details><summary>¿Qué ordenador necesito?</summary>
+      <p>Cualquiera de los últimos años con micrófono. Para la IA dentro del PC conviene tener 8 GB de memoria o más
+        y unos 3 GB libres en el disco.</p></details>
+    <details><summary>¿Me escucha todo el rato?</summary>
+      <p>Espera a que digas «Oye Nexo» (el nombre lo puedes cambiar). Lo que dices antes no se guarda ni se envía.
+        Puedes apagarlo desde su ventana o diciéndole «apágate».</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="ancho">◉ Nexo · beta gratuita · <a href="https://github.com/benzoninfinity/nexo-descargas/blob/main/FUNCIONES.md">Todo lo que sabe hacer</a></div>
+</footer>
+
+<script>
+(() => {
+  // ---------- la demo: escenas que se repiten ----------
+  const escenas = [
+    { titulo: "Música", charla: [
+      ["tu", "Oye Nexo, pon algo para concentrarme."],
+      ["nexo", "Te pongo <b>música tranquila para estudiar</b>. ¿Te aviso en una hora para descansar?"],
+      ["tu", "Sí, porfa."],
+      ["nexo", "Hecho: te aviso a las <b>18:30</b>."]]},
+    { titulo: "Deshacer", charla: [
+      ["tu", "Apunta leche, huevos y pan en la compra."],
+      ["nexo", "Añadido a la compra: <b>leche, huevos y pan</b>."],
+      ["tu", "Uy, el pan ya lo tengo. Deshaz eso."],
+      ["nexo", "Deshecho, tu lista está <b>como antes</b>. ¿Te apunto solo la leche y los huevos?"]]},
+    { titulo: "Ayer", charla: [
+      ["tu", "¿Qué hicimos ayer?"],
+      ["nexo", "Por la mañana te recordé la <b>vitamina</b>, a mediodía pusimos un temporizador para la pasta y por la tarde ordenamos tus <b>descargas</b>."]]},
+    { titulo: "Pantalla", charla: [
+      ["tu", "Resume lo que hay en mi pantalla."],
+      ["nexo", "Es un correo de tu banco: tu tarjeta nueva llega <b>el jueves</b> y tienes que activarla en la app."]]},
+    { titulo: "Recordatorios", charla: [
+      ["tu", "Recuérdame llamar a mamá mañana a las 7."],
+      ["nexo", "Listo: mañana a las <b>7 de la tarde</b> te recuerdo llamar a mamá."]]},
+    { titulo: "Sin internet", charla: [
+      ["tu", "¿Funcionas sin internet?"],
+      ["nexo", "Sí. Con la <b>IA de tu PC</b> te entiendo y te contesto sin que nada salga de tu ordenador."]]},
+  ];
+  const charla = document.getElementById("charla"), estado = document.getElementById("estado"),
+        punto = document.getElementById("punto"), titulo = document.getElementById("titulo-escena"),
+        pasos = document.getElementById("pasos");
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let actual = 0, vuelta = 0;
+  escenas.forEach((e, i) => {
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Ver: " + e.titulo);
+    b.onclick = () => empezar(i);
+    pasos.appendChild(b);
+  });
+  const esperar = (ms, v) => new Promise(r => setTimeout(() => r(v), quieto ? Math.min(ms, 60) : ms));
+
+  function globo(quien, html) {
+    const g = document.createElement("div");
+    g.className = "globo " + quien;
+    g.innerHTML = `<span class="quien">${quien === "tu" ? "Tú" : "Nexo"}</span>` + html;
+    charla.appendChild(g);
+    while (charla.children.length > 5) charla.firstElementChild.remove();
+    requestAnimationFrame(() => g.classList.add("ver"));
+    return g;
+  }
+
+  async function empezar(i) {
+    const mia = ++vuelta;
+    actual = i;
+    [...pasos.children].forEach((b, n) => b.classList.toggle("activo", n === i));
+    titulo.textContent = escenas[i].titulo;
+    charla.innerHTML = "";
+    for (const [quien, texto] of escenas[i].charla) {
+      if (mia !== vuelta) return;
+      if (quien === "tu") {
+        estado.textContent = "Te escucho…"; punto.classList.add("oye");
+        await esperar(500);
+        globo("tu", texto);
+        await esperar(700);
+      } else {
+        estado.textContent = "Pensando…"; punto.classList.remove("oye");
+        const g = globo("nexo", '<span class="onda"><i></i><i></i><i></i><i></i></span>');
+        await esperar(900);
+        if (mia !== vuelta) return;
+        g.innerHTML = '<span class="quien">Nexo</span>' + texto;
+        estado.textContent = "Hablando…";
+        await esperar(Math.max(1600, texto.length * 38));
+      }
+    }
+    estado.textContent = "Escuchando…"; punto.classList.remove("oye");
+    await esperar(2200);
+    if (mia === vuelta) empezar((actual + 1) % escenas.length);
+  }
+  empezar(0);
+
+  // ---------- los botones de descarga van directos al archivo de cada sistema ----------
+  const buscar = { windows: /Windows\.exe$/, mac: /macOS\.dmg$/, linux: /Linux\.tar\.gz$/, android: /Android\.apk$/ };
+  const ua = navigator.userAgent;
+  const mio = /Android/i.test(ua) ? "android" : /Windows/i.test(ua) ? "windows" : /Mac/i.test(ua) ? "mac" : /Linux/i.test(ua) ? "linux" : null;
+  const nombres = { windows: "Windows", mac: "Mac", linux: "Linux", android: "Android" };
+  fetch("https://api.github.com/repos/benzoninfinity/nexo-descargas/releases?per_page=10")
+    .then(r => r.ok ? r.json() : [])
+    .then(versiones => {
+      versiones = versiones.filter(v => !v.draft && !v.prerelease);
+      if (!versiones.length) return;
+      document.getElementById("version").textContent = `Versión ${versiones[0].tag_name.replace(/^v/, "")}, directa desde GitHub.`;
+      for (const [so, patron] of Object.entries(buscar)) {
+        // la última versión que tenga instalador para ese sistema
+        const archivo = versiones.map(v => v.assets.find(a => patron.test(a.name))).find(Boolean);
+        if (!archivo) continue;
+        document.querySelectorAll(`[data-so="${so}"]`).forEach(a => a.href = archivo.browser_download_url);
+        if (so === mio) {
+          const p = document.getElementById("descarga-principal");
+          p.href = archivo.browser_download_url;
+          p.textContent = `Descargar gratis para ${nombres[so]}`;
+        }
+      }
+    })
+    .catch(() => {});
+})();
+</script>
+</body>
+</html>
